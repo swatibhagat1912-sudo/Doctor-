@@ -1,0 +1,6 @@
+{
+  "name": "Bharti Dental Clinic & Implant Centre | Orofit",
+  "description": "Super Speciality Dental Implant & Orthodontic Centre (भारती दातांचा दवाखाना) in Aurangabad led by Dr. Balaji R. Gimekar and Dr. Trupti B. Gimekar, featuring interactive 3D treatment visualizations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
