@@ -258,91 +258,87 @@ export interface ServiceCategory {
 export const SERVICE_CATEGORIES: ServiceCategory[] = [
   {
     number: '01',
-    title: 'General Dentistry & Diagnostics',
-    focus: 'Preventive & Restorative',
-    description:
-      'Foundational oral care guided by low-radiation digital imaging, ultrasonic plaque removal, and minimally invasive tooth preservation.',
+    title: 'General Dentistry',
+    focus: 'Preventive Care',
+    description: 'Routine cleanings, digital X-rays, and fillings.',
     featured: true,
     procedures: [
       {
-        name: 'Ultrasonic Scaling & Polishing',
-        detail: 'Gentle piezo-ultrasonic removal of tartar, subgingival calculus, and surface stains.',
+        name: 'Ultrasonic Scaling',
+        detail: 'Plaque & stain removal',
       },
       {
-        name: 'Digital Dental X-Ray (RVG)',
-        detail: 'Instant high-resolution chairside radiography with significantly reduced radiation.',
+        name: 'Digital X-Ray (RVG)',
+        detail: 'Low-dose instant scan',
       },
       {
-        name: 'Light-Cure Tooth Colored Fillings',
-        detail: 'Nano-hybrid composite restorations bonded invisibly to match natural enamel shade.',
+        name: 'Tooth-Colored Fillings',
+        detail: 'Light-cure enamel match',
       },
       {
-        name: 'Painless Root Canal Therapy',
-        detail: 'Rotary endodontics with electronic apex location and biocompatible obturation.',
+        name: 'Painless Root Canal',
+        detail: 'Rotary cleaning & seal',
       },
     ],
   },
   {
     number: '02',
     title: 'Cosmetic Dentistry',
-    focus: 'Aesthetic Smile Craft',
-    description:
-      'Proportion-driven smile enhancements combining facial harmony, conservative porcelain work, and clinically supervised whitening.',
+    focus: 'Smile Care',
+    description: 'Teeth whitening and smile enhancement.',
     procedures: [
       {
-        name: 'Laser Teeth Whitening',
-        detail: 'In-office desensitizing peroxide gel activation lifting multiple shades in a single visit.',
+        name: 'Laser Whitening',
+        detail: 'Single-visit shade lift',
       },
       {
-        name: 'Digital Smile Designing',
-        detail: 'Custom tooth proportion, midline, veneers, and composite edge contouring.',
+        name: 'Smile Designing',
+        detail: 'Veneers & shape tuning',
       },
       {
-        name: 'Enamel Micro-Polishing & Bonding',
-        detail: 'Seamless closure of midline gaps (diastema) and chipped incisal corners.',
+        name: 'Gap Bonding',
+        detail: 'Chipped tooth & gap repair',
       },
     ],
   },
   {
     number: '03',
     title: 'Crowns & Bridges',
-    focus: 'CAD/CAM Prosthodontics',
-    description:
-      'Precision-milled restorations engineered for natural light translucency, tight marginal seal, and long-term chewing stability.',
+    focus: 'Restorations',
+    description: 'Strong, natural-looking ceramic caps and bridges.',
     procedures: [
       {
         name: 'Monolithic Zirconia',
-        detail: '1,200 MPa metal-free ceramic with ultra-high fracture resistance and zero dark gumlines.',
+        detail: 'Metal-free, high strength',
       },
       {
         name: 'Full Ceramic (E-max)',
-        detail: 'Glass-ceramic translucency tailored for lifelike anterior crowns and veneers.',
+        detail: 'Natural front-tooth look',
       },
       {
-        name: 'PFM (Porcelain-Fused-to-Metal)',
-        detail: 'Time-tested metal substructure layered with aesthetic feldspathic porcelain.',
+        name: 'PFM Crowns',
+        detail: 'Durable porcelain on metal',
       },
     ],
   },
   {
     number: '04',
-    title: 'Oral Surgery & Extractions',
-    focus: 'Atraumatic Surgical Care',
-    description:
-      'Sterile surgical protocols focused on atraumatic tissue handling, rapid healing, and socket preservation for future implants.',
+    title: 'Oral Surgery & Implants',
+    focus: 'Surgical Care',
+    description: 'Guided implants and painless extractions.',
     featured: true,
     procedures: [
       {
-        name: 'Dental Implant Placement',
-        detail: 'Keyhole-guided titanium and zirconia fixtures for single, multiple, or full-arch teeth.',
+        name: 'Dental Implants',
+        detail: 'Titanium & zirconia fixtures',
       },
       {
-        name: 'Wisdom Tooth Disimpaction',
-        detail: 'Conservative removal of impacted third molars under painless local anesthesia.',
+        name: 'Wisdom Tooth Removal',
+        detail: 'Painless minor surgery',
       },
       {
-        name: 'Atraumatic Extractions & Grafting',
-        detail: 'Bone-preserving extractions protecting ridge height for seamless prosthetic replacement.',
+        name: 'Gentle Extractions',
+        detail: 'Bone-preserving care',
       },
     ],
   },
@@ -471,3 +467,170 @@ export const PREFERRED_TIME_SLOTS = [
   'Evening · 7:30 PM – 9:30 PM',
   'Urgent / Emergency Callback',
 ];
+
+export type CareGalleryGroup = 'age' | 'service';
+
+export interface CareGalleryItem {
+  id: string;
+  group: CareGalleryGroup;
+  kicker: string;
+  title: string;
+  marathiTitle: string;
+  image: string;
+  alt: string;
+  objectPosition?: 'object-center' | 'object-top';
+  description: string;
+  bookingValue: string;
+  explorerTab?: ExplorerTabId;
+}
+
+export const CARE_GALLERY_ITEMS: CareGalleryItem[] = [
+  {
+    id: 'kids-care',
+    group: 'age',
+    kicker: 'Kids · Ages 2 – 12',
+    title: 'Gentle Pediatric Dental Care',
+    marathiTitle: 'लहान मुलांची दंत सेवा',
+    image: '/src/assets/images/kids_dental_care_1798528667653.jpg',
+    alt: 'Smiling Indian child in a modern dental chair during a gentle pediatric check-up',
+    objectPosition: 'object-top',
+    description:
+      'Friendly, fear-free check-ups focused on protecting milk teeth and guiding healthy jaw growth. We offer stainless steel and all-white zirconia crowns, fluoride varnish shields, space maintainers, and gentle thumb-sucking habit appliances.',
+    bookingValue: 'Kids Dentistry (Pediatric Crown / Fluoride / Space Maintainer)',
+    explorerTab: 'pediatric',
+  },
+  {
+    id: 'young-care',
+    group: 'age',
+    kicker: 'Young · Ages 13 – 28',
+    title: 'Youth Smile & Clear Aligners',
+    marathiTitle: 'तरुणांसाठी ब्रेसेस व अलायनर्स',
+    image: '/src/assets/images/young_ortho_smile_1798528667087.jpg',
+    alt: 'Confident smiling Indian young adult holding a clear orthodontic aligner case in a bright clinic lounge',
+    objectPosition: 'object-top',
+    description:
+      'Discreet orthodontic solutions tailored for students and young professionals seeking confident, balanced smiles. Choose between virtually invisible Orofit clear aligners, tooth-colored ceramic brackets, or precision low-profile metal braces.',
+    bookingValue: 'Orofit Invisible Clear Aligners',
+    explorerTab: 'ortho',
+  },
+  {
+    id: 'adult-care',
+    group: 'age',
+    kicker: 'Adults · Ages 29+',
+    title: 'Adult Implants & Full-Mouth Care',
+    marathiTitle: 'प्रौढांसाठी इम्प्लांट व दातांची निगा',
+    image: '/src/assets/images/adult_dental_implant_1798528666996.jpg',
+    alt: 'Healthy Indian adult couple smiling warmly inside a serene modern dental clinic reception area',
+    objectPosition: 'object-top',
+    description:
+      'Long-lasting restorative care that restores natural chewing strength, facial support, and gum health. From biocompatible Grade-5 titanium and metal-free zirconia implants to tailored crown rehabilitation, every plan prioritizes comfort and longevity.',
+    bookingValue: 'Dental Implants (Titanium / Zirconia)',
+    explorerTab: 'implants',
+  },
+  {
+    id: 'toothache-rct',
+    group: 'service',
+    kicker: 'Urgent Relief · Root Canal',
+    title: 'Toothache Relief & Painless RCT',
+    marathiTitle: 'दात दुखणे व वेदनारहित रूट कॅनाल',
+    image: '/src/assets/images/toothache_relief_care_1798528667196.jpg',
+    alt: 'Dentist explaining a digital dental X-ray on a tablet to an adult patient before painless root canal care',
+    objectPosition: 'object-top',
+    description:
+      'Sudden toothache, hot-cold sensitivity, or swelling is diagnosed promptly using low-radiation digital RVG X-rays. Under gentle local anesthesia, rotary root canal treatment clears the infection and relieves pressure while saving your natural tooth.',
+    bookingValue: 'Painless Root Canal Treatment (RCT)',
+    explorerTab: 'rct',
+  },
+  {
+    id: 'bridge-crown',
+    group: 'service',
+    kicker: 'Prosthodontics · Missing Teeth',
+    title: 'Dental Bridge & Zirconia Crowns',
+    marathiTitle: 'ब्रिज बसवणे आणि झिरकोनिया क्राऊन',
+    image: '/src/assets/images/dental_bridge_crown_1798528669385.jpg',
+    alt: 'Precision-milled ivory-white monolithic zirconia 3-unit dental bridge and ceramic crowns on a clinical tray',
+    objectPosition: 'object-center',
+    description:
+      'Custom CAD/CAM dental bridges fill gaps left by missing teeth without shifting neighboring bites, giving a firm, natural feel. Crafted in high-strength monolithic zirconia, full ceramic, or PFM with seamless shade matching and zero dark gumlines.',
+    bookingValue: 'Crowns & Bridges (Monolithic Zirconia / Ceramic / PFM)',
+    explorerTab: 'implants',
+  },
+  {
+    id: 'scaling-smile',
+    group: 'service',
+    kicker: 'Preventive · Cosmetic Care',
+    title: 'Ultrasonic Scaling & Smile Whitening',
+    marathiTitle: 'दात स्वच्छता, व्हाइटनिंग व पॉलिशिंग',
+    image: '/src/assets/images/scaling_smile_design_1798528668373.jpg',
+    alt: 'Porcelain tooth shade guide and stainless steel ultrasonic dental hygiene instruments in a sunlit modern studio',
+    objectPosition: 'object-center',
+    description:
+      'Gentle piezo-ultrasonic cleaning clears stubborn plaque, tartar, and coffee or tea stains while keeping gums healthy and fresh. Pair routine six-month hygiene visits with tooth-colored fillings or laser whitening for an effortlessly bright smile.',
+    bookingValue: 'Ultrasonic Scaling & Digital X-Ray',
+  },
+];
+
+export interface DentalMachineItem {
+  id: string;
+  number: string;
+  label: string;
+  title: string;
+  marathiTitle: string;
+  image: string;
+  alt: string;
+  objectPosition?: 'object-center' | 'object-top';
+  description: string;
+}
+
+export const DENTAL_MACHINES: DentalMachineItem[] = [
+  {
+    id: 'machine-kid',
+    number: '01',
+    label: 'Pediatric Chair & LED Handpiece',
+    title: 'Gentle Machine Care for Kids',
+    marathiTitle: 'लहान मुलांवर आधुनिक मशीनने उपचार',
+    image: '/src/assets/images/machine_kid_treatment_1798528896847.jpg',
+    alt: 'Doctor using a modern LED dental handpiece machine and overhead surgical light to gently examine a smiling child',
+    objectPosition: 'object-top',
+    description:
+      'Low-noise fiber-optic LED handpieces and bright shadowless lights allow doctors to detect and clean baby-tooth cavities swiftly. Children stay calm and comfortable throughout quick, gentle appointments.',
+  },
+  {
+    id: 'machine-young-man',
+    number: '02',
+    label: '3D Digital Intraoral Scanner',
+    title: 'Digital Smile Scan for Young Adults',
+    marathiTitle: 'तरुणांसाठी ३D डिजिटल दात स्कॅन मशीन',
+    image: '/src/assets/images/machine_young_man_treatment_1798528897350.jpg',
+    alt: 'Doctor using a 3D digital intraoral scanner wand connected to a chairside monitor on a young Indian man',
+    objectPosition: 'object-top',
+    description:
+      'A sleek optical wand replaces messy putty molds by capturing a live 3D tooth arch on the chairside screen in minutes. Ideal for planning Orofit clear aligners, braces, and exact zirconia crowns for young adults.',
+  },
+  {
+    id: 'machine-elderly-woman',
+    number: '03',
+    label: 'Rotary Endomotor & Senior Chair',
+    title: 'Precision Relief for Senior Citizens',
+    marathiTitle: 'ज्येष्ठ नागरिकांवर वेदनारहित मशीन उपचार',
+    image: '/src/assets/images/machine_elderly_woman_treatment_1798528898294.jpg',
+    alt: 'Doctor using a rotary endodontic dental machine with overhead surgical light to gently treat an elderly Indian woman',
+    objectPosition: 'object-top',
+    description:
+      'Ergonomic cushioned chairs and quiet torque-controlled rotary machines provide gentle, strain-free root canal and denture care for older patients. Digital X-ray guidance ensures accurate treatment with fewer visits.',
+  },
+  {
+    id: 'machine-autoclave',
+    number: '04',
+    label: 'Class-B Autoclave & Digital X-Ray',
+    title: 'Hospital-Grade Sterilization & RVG',
+    marathiTitle: 'क्लास-बी ऑटोक्लेव्ह आणि डिजिटल एक्स-रे मशीन',
+    image: '/src/assets/images/machine_autoclave_diagnostic_1798528896964.jpg',
+    alt: 'Stainless steel Class-B vacuum autoclave sterilizer machine and wall-mounted digital dental X-ray sensor arm',
+    objectPosition: 'object-center',
+    description:
+      'Every dental tool passes through vacuum Class-B steam sterilization inside sealed pouches for 100% infection control. Paired with low-radiation RVG X-ray imaging, results appear instantly on the screen for clear diagnosis.',
+  },
+];
+
+

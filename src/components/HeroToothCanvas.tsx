@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { ChevronDown, ChevronUp, RotateCcw } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 import type { ImplantMaterialType } from '../data/clinicData';
 import {
   afterSoftwareDraw,
@@ -13,6 +14,7 @@ import {
 import { buildImplantAssembly } from '../three/dentalScenes';
 
 export function HeroToothCanvas() {
+  const { isMarathi, tx } = useLanguage();
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [material, setMaterial] = useState<ImplantMaterialType>('titanium');
   const [exploded, setExploded] = useState<number>(0);
@@ -86,8 +88,8 @@ export function HeroToothCanvas() {
     const width = Math.max(container.clientWidth, 1);
     const height = Math.max(container.clientHeight, 1);
     const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 60);
-    const defaultCamPos = new THREE.Vector3(2.9, 1.45, 5.25);
-    const defaultTarget = new THREE.Vector3(0, 0.05, 0);
+    const defaultCamPos = new THREE.Vector3(3.1, 1.45, 6.45);
+    const defaultTarget = new THREE.Vector3(0, -0.05, 0);
     camera.position.copy(defaultCamPos);
     renderer.setSize(width, height, false);
 
@@ -119,12 +121,13 @@ export function HeroToothCanvas() {
     rimLight.position.set(-2.5, 4.0, -5.0);
     scene.add(rimLight);
 
-    // Build 10-part anatomical dental implant specimen
+    // Build 10-part anatomical dental implant specimen (scaled for clean framing)
     const assembly = buildImplantAssembly({
       maxAnisotropy: renderer.capabilities.getMaxAnisotropy(),
       isSoftwareGl,
       includeBonePedestal: false,
     });
+    assembly.group.scale.setScalar(0.72);
     scene.add(assembly.group);
 
     // OrbitControls with smooth drag/touch rotation
@@ -132,8 +135,8 @@ export function HeroToothCanvas() {
     controls.target.copy(defaultTarget);
     controls.enablePan = false;
     controls.enableZoom = true;
-    controls.minDistance = 3.2;
-    controls.maxDistance = 8.5;
+    controls.minDistance = 3.4;
+    controls.maxDistance = 10.5;
     controls.minPolarAngle = Math.PI * 0.14;
     controls.maxPolarAngle = Math.PI * 0.82;
     controls.enableDamping = !isSoftwareGl;
@@ -282,85 +285,96 @@ export function HeroToothCanvas() {
 
   if (webglError) {
     return (
-      <div className="relative h-full min-h-[420px] w-full overflow-hidden rounded-2xl bg-[#0A2540] text-white flex flex-col items-center justify-center p-8 text-center">
-        <p className="font-display text-lg font-semibold">Interactive 3D Implant Model</p>
-        <p className="mt-2 max-w-xs text-sm text-slate-300">
-          WebGL hardware rendering is currently unavailable in this browser. Explore our Grade-5 Titanium and Monolithic Zirconia implant specs below.
+      <div className="relative h-full min-h-[300px] w-full overflow-hidden rounded-2xl bg-[#0A2540] text-white flex flex-col items-center justify-center p-5 text-center">
+        <p className={`font-display text-sm font-semibold ${isMarathi ? 'font-devanagari' : ''}`}>
+          {tx('Interactive 3D Implant Model', '३D डेंटल इम्प्लांट मॉडेल')}
+        </p>
+        <p className={`mt-1.5 max-w-xs text-xs text-slate-300 ${isMarathi ? 'font-devanagari' : ''}`}>
+          {tx(
+            'WebGL is unavailable here. Explore Titanium and Zirconia specs below.',
+            'या ब्राउझरमध्ये ३D दृश्य उपलब्ध नाही. खालील टायटॅनियम व झिरकोनिया माहिती पहा.'
+          )}
         </p>
       </div>
     );
   }
 
   return (
-    <div className="relative h-full min-h-[440px] lg:min-h-[540px] w-full overflow-hidden rounded-2xl bg-[#0A2540] select-none">
+    <div className="relative h-full min-h-[310px] lg:min-h-[350px] w-full overflow-hidden rounded-2xl bg-[#0A2540] select-none">
       {/* Dedicated isolated mount ref — React never alters children inside */}
       <div ref={mountRef} className="absolute inset-0 cursor-grab active:cursor-grabbing" />
 
-      {/* Minimal Top-Left Specimen Title (zero pills, zero pulsing dots, no backdrop-blur) */}
-      <div className="pointer-events-none absolute top-5 left-5 z-10 flex flex-col">
-        <span className="font-display text-sm font-semibold tracking-tight text-white">
-          {material === 'titanium' ? 'Grade-5 Titanium Implant' : 'Monolithic Zirconia Implant'}
+      {/* Minimal Top-Left Specimen Title */}
+      <div className={`pointer-events-none absolute top-3.5 left-3.5 z-10 flex flex-col ${isMarathi ? 'font-devanagari' : ''}`}>
+        <span className="font-display text-xs sm:text-[13px] font-semibold tracking-tight text-white">
+          {material === 'titanium'
+            ? tx('Grade-5 Titanium Implant', 'ग्रेड-५ टायटॅनियम इम्प्लांट')
+            : tx('Monolithic Zirconia Implant', 'मोनोलिथिक झिरकोनिया इम्प्लांट')}
         </span>
-        <span className="mt-0.5 text-xs text-slate-300/85">
-          Drag to orbit 360° · Scroll to zoom
+        <span className="mt-0.5 text-[11px] text-slate-300/85">
+          {tx('Drag 360° · Scroll to zoom', '३६०° फिरवून पहा · झूम करा')}
         </span>
       </div>
 
-      {/* Collapsible Bottom Control Dock (solid translucent dark surface, NO backdrop-blur over WebGL) */}
-      <div className="absolute bottom-4 left-1/2 z-10 w-[min(92%,430px)] -translate-x-1/2 flex flex-col items-center">
+      {/* Collapsible Bottom Control Dock */}
+      <div className="absolute bottom-3 left-1/2 z-10 w-[min(94%,330px)] -translate-x-1/2 flex flex-col items-center">
         <button
           type="button"
           onClick={() => setDockOpen((v) => !v)}
-          className="mb-1.5 inline-flex items-center gap-1 rounded-md bg-[#06182B]/95 px-2.5 py-1 text-[11px] font-medium text-slate-200 border border-white/12 hover:border-[#00A896]/60 hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          className={`mb-1 inline-flex items-center gap-1 rounded-md bg-[#06182B]/95 px-2 py-0.5 text-[10px] font-medium text-slate-200 border border-white/12 hover:border-[#00A896]/60 hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            isMarathi ? 'font-devanagari' : ''
+          }`}
         >
           {dockOpen ? (
             <>
-              <ChevronDown className="h-3.5 w-3.5 text-[#00A896]" />
-              Hide Controls
+              <ChevronDown className="h-3 w-3 text-[#00A896]" />
+              {tx('Hide', 'लपवा')}
             </>
           ) : (
             <>
-              <ChevronUp className="h-3.5 w-3.5 text-[#00A896]" />
-              Show Controls
+              <ChevronUp className="h-3 w-3 text-[#00A896]" />
+              {tx('Controls', 'नियंत्रणे')}
             </>
           )}
         </button>
 
         {dockOpen && (
-          <div className="w-full rounded-xl bg-[#06182B]/94 border border-white/12 px-3.5 py-2.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
+          <div className="w-full rounded-xl bg-[#06182B]/94 border border-white/12 px-2.5 py-2 flex flex-wrap items-center justify-between gap-2">
             {/* Material switcher */}
             <div
-              className="flex items-center rounded-lg bg-[#0E2B47] p-0.5 shrink-0"
+              className={`flex items-center rounded-lg bg-[#0E2B47] p-0.5 shrink-0 ${
+                isMarathi ? 'font-devanagari' : ''
+              }`}
               role="group"
               aria-label="Implant material"
             >
               <button
                 type="button"
                 onClick={() => setMaterial('titanium')}
-                className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`px-2 py-1 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   material === 'titanium'
                     ? 'bg-[#00A896] text-white'
                     : 'text-slate-300 hover:text-white'
                 }`}
               >
-                Titanium
+                {tx('Titanium', 'टायटॅनियम')}
               </button>
               <button
                 type="button"
                 onClick={() => setMaterial('zirconia')}
-                className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`px-2 py-1 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   material === 'zirconia'
                     ? 'bg-[#00A896] text-white'
                     : 'text-slate-300 hover:text-white'
                 }`}
               >
-                Zirconia
+                {tx('Zirconia', 'झिरकोनिया')}
               </button>
             </div>
 
             {/* Exploded assembly slider */}
-            <label className="flex flex-1 min-w-[110px] items-center gap-2 text-[11px] text-slate-300">
-              <span className="whitespace-nowrap shrink-0">Explode</span>
+            <label className={`flex flex-1 min-w-[78px] items-center gap-1.5 text-[10px] text-slate-300 ${isMarathi ? 'font-devanagari' : ''}`}>
+              <span className="whitespace-nowrap shrink-0">{tx('Explode', 'उघडा')}</span>
               <input
                 type="range"
                 min={0}
@@ -376,11 +390,11 @@ export function HeroToothCanvas() {
             <button
               type="button"
               onClick={() => resetCameraRef.current?.()}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-white/15 text-slate-200 hover:border-[#00A896] hover:text-white transition-colors shrink-0 cursor-pointer"
-              title="Reset 3D view"
+              className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-white/15 text-slate-200 hover:border-[#00A896] hover:text-white transition-colors shrink-0 cursor-pointer"
+              title={tx('Reset 3D view', '३D दृश्य पूर्ववत करा')}
               aria-label="Reset 3D camera view"
             >
-              <RotateCcw className="h-3.5 w-3.5" />
+              <RotateCcw className="h-3 w-3" />
             </button>
           </div>
         )}

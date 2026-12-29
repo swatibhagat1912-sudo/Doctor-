@@ -6,7 +6,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AdminPanel } from './components/AdminPanel';
 import { AppointmentSection } from './components/AppointmentSection';
+import { CareGallerySection } from './components/CareGallerySection';
 import { DentalExplorerSection } from './components/DentalExplorerSection';
+import { DentalMachinesSection } from './components/DentalMachinesSection';
 import { DoctorsSection } from './components/DoctorsSection';
 import { FaqSection } from './components/FaqSection';
 import { Footer } from './components/Footer';
@@ -14,6 +16,7 @@ import { HeroSection } from './components/HeroSection';
 import { Navbar } from './components/Navbar';
 import { ServicesSection } from './components/ServicesSection';
 import { WhatsAppWidget } from './components/WhatsAppWidget';
+import { LanguageProvider } from './context/LanguageContext';
 import type { ExplorerTabId } from './data/clinicData';
 
 function isAdminLocation(): boolean {
@@ -74,39 +77,48 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-white text-[#0A2540]">
-      <Navbar onSelectExplorerTab={setActiveExplorerTab} />
+    <LanguageProvider>
+      <div className="min-h-screen bg-white text-[#0A2540]">
+        <Navbar onSelectExplorerTab={setActiveExplorerTab} />
 
-      <main>
-        <HeroSection
-          onBookNow={() => scrollToElement('#contact')}
-          onJumpToTab={handleJumpToExplorer}
-        />
+        <main>
+          <HeroSection
+            onBookNow={() => scrollToElement('#contact')}
+            onJumpToTab={handleJumpToExplorer}
+          />
 
-        <DentalExplorerSection
-          activeTab={activeExplorerTab}
-          onChangeTab={setActiveExplorerTab}
-          onConsultProcedure={handleConsultProcedure}
-        />
+          <CareGallerySection
+            onConsultProcedure={handleConsultProcedure}
+            onJumpToExplorer={handleJumpToExplorer}
+          />
 
-        <ServicesSection
-          onSelectServiceForBooking={handleConsultProcedure}
-          onJumpToExplorer={handleJumpToExplorer}
-        />
+          <DentalMachinesSection />
 
-        <DoctorsSection onBookWithDoctor={handleBookWithDoctor} />
+          <DentalExplorerSection
+            activeTab={activeExplorerTab}
+            onChangeTab={setActiveExplorerTab}
+            onConsultProcedure={handleConsultProcedure}
+          />
 
-        <FaqSection />
+          <ServicesSection
+            onSelectServiceForBooking={handleConsultProcedure}
+            onJumpToExplorer={handleJumpToExplorer}
+          />
 
-        <AppointmentSection
-          prefilledTreatment={prefilledTreatment}
-          prefilledNote={prefilledNote}
-        />
-      </main>
+          <DoctorsSection onBookWithDoctor={handleBookWithDoctor} />
 
-      <Footer onSelectExplorerTab={setActiveExplorerTab} onOpenAdmin={navigateToAdmin} />
+          <FaqSection />
 
-      <WhatsAppWidget />
-    </div>
+          <AppointmentSection
+            prefilledTreatment={prefilledTreatment}
+            prefilledNote={prefilledNote}
+          />
+        </main>
+
+        <Footer onSelectExplorerTab={setActiveExplorerTab} onOpenAdmin={navigateToAdmin} />
+
+        <WhatsAppWidget />
+      </div>
+    </LanguageProvider>
   );
 }

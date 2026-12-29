@@ -2,7 +2,6 @@ import { useEffect, useState, type FormEvent } from 'react';
 import {
   CheckCircle2,
   Clock,
-  ExternalLink,
   FileSpreadsheet,
   Loader2,
   Mail,
@@ -10,11 +9,17 @@ import {
   MessageCircle,
   Phone,
 } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 import {
   CLINIC_INFO,
   PREFERRED_TIME_SLOTS,
   TREATMENT_SELECT_OPTIONS,
 } from '../data/clinicData';
+import {
+  CLINIC_INFO_MR,
+  PREFERRED_TIME_SLOTS_MR,
+  TREATMENT_SELECT_OPTIONS_MR,
+} from '../data/marathiData';
 
 interface AppointmentSectionProps {
   prefilledTreatment: string;
@@ -36,6 +41,7 @@ export function AppointmentSection({
   prefilledTreatment,
   prefilledNote,
 }: AppointmentSectionProps) {
+  const { isMarathi, tx } = useLanguage();
   const [mode, setMode] = useState<BookingMode>('clinic');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -50,9 +56,6 @@ export function AppointmentSection({
   const [googleFormInput, setGoogleFormInput] = useState('');
   const [activeGoogleFormUrl, setActiveGoogleFormUrl] = useState('');
   const [googleFormError, setGoogleFormError] = useState('');
-
-  // Toggle between instant architectural map placeholder & live Google Maps iframe
-  const [showLiveMap, setShowLiveMap] = useState(false);
 
   useEffect(() => {
     if (prefilledTreatment) {
@@ -179,31 +182,31 @@ export function AppointmentSection({
       )}`
     : whatsappFallbackHref;
 
-  const liveMapEmbedSrc = `https://www.google.com/maps?q=${encodeURIComponent(
-    CLINIC_INFO.mapsQuery
-  )}&output=embed`;
-
   return (
     <section
       id="contact"
-      className="bg-[#F8FAFC] border-t border-slate-200 py-20 lg:py-28 scroll-mt-16"
+      className="bg-[#F8FAFC] border-t border-slate-200 py-5 lg:py-6 scroll-mt-16"
     >
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
-        <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 pb-10 border-b border-slate-200">
-          <div className="max-w-2xl">
-            <p className="text-xs sm:text-[13px] font-semibold text-[#008B7C]">
-              Appointments &amp; Location
+        <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-3 pb-3 border-b border-slate-200">
+          <div className={`max-w-2xl ${isMarathi ? 'font-devanagari' : ''}`}>
+            <p className="text-xs font-semibold text-[#008B7C]">
+              {tx('Appointments & Location', 'अपॉइंटमेंट व पत्ता')}
             </p>
-            <h2 className="mt-2.5 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0A2540]">
-              Schedule your consultation at Bharti Dental
+            <h2 className="mt-1 font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0A2540]">
+              {tx(
+                'Schedule your consultation at Bharti Dental',
+                'भारती डेंटल क्लिनिकमध्ये अपॉइंटमेंट बुक करा'
+              )}
             </h2>
           </div>
 
-          {/* Interactive Booking Form / Google Form Toggle */}
           <div
             role="group"
             aria-label="Appointment booking mode"
-            className="inline-flex items-center rounded-lg border border-slate-200 bg-white p-1 self-start lg:self-auto"
+            className={`inline-flex items-center rounded-lg border border-slate-200 bg-white p-1 self-start lg:self-auto ${
+              isMarathi ? 'font-devanagari' : ''
+            }`}
           >
             <button
               type="button"
@@ -214,7 +217,7 @@ export function AppointmentSection({
                   : 'text-slate-600 hover:text-[#0A2540]'
               }`}
             >
-              Quick Booking Form
+              {tx('Quick Booking Form', 'बुकिंग फॉर्म')}
             </button>
             <button
               type="button"
@@ -226,14 +229,14 @@ export function AppointmentSection({
               }`}
             >
               <FileSpreadsheet className="h-3.5 w-3.5" />
-              <span>Google Form</span>
+              <span>{tx('Google Form', 'गूगल फॉर्म')}</span>
             </button>
           </div>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+        <div className="mt-4 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
           {/* Left Column (7 cols): Appointment Form OR Google Form iframe container */}
-          <div className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 lg:p-10 flex flex-col justify-between">
+          <div className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 flex flex-col justify-between">
             {mode === 'clinic' ? (
               submitted ? (
                 <div className="my-auto py-8">
@@ -241,48 +244,61 @@ export function AppointmentSection({
                   <p className="mt-4 font-mono tabular-nums text-xs font-semibold text-[#008B7C]">
                     Reference {submitted.referenceId}
                   </p>
-                  <h3 className="mt-1.5 font-display text-2xl font-bold text-[#0A2540]">
-                    Appointment request saved
+                  <h3 className={`mt-1.5 font-display text-2xl font-bold text-[#0A2540] ${isMarathi ? 'font-devanagari' : ''}`}>
+                    {tx('Appointment request saved', 'तुमची अपॉइंटमेंट नोंद झाली आहे')}
                   </h3>
-                  <p className="mt-2.5 max-w-lg text-sm leading-relaxed text-slate-600">
-                    Thank you, <strong className="text-[#0A2540]">{submitted.name}</strong>. Your booking details have been securely recorded for Dr. Gimekar’s clinic desk. You may also send your reference on WhatsApp or call{' '}
-                    <a
-                      href={CLINIC_INFO.phoneHref}
-                      className="font-mono font-semibold text-[#0A2540] underline underline-offset-2"
-                    >
-                      {CLINIC_INFO.phoneDisplay}
-                    </a>{' '}
-                    for priority confirmation.
+                  <p className={`mt-2.5 max-w-lg text-sm leading-relaxed text-slate-600 ${isMarathi ? 'font-devanagari' : ''}`}>
+                    {isMarathi ? (
+                      <>
+                        धन्यवाद, <strong className="text-[#0A2540]">{submitted.name}</strong>. तुमची माहिती डॉ. गिमेकर यांच्या दवाखान्यात सुरक्षित नोंदवली आहे. त्वरित निश्चितीसाठी व्हॉट्सअ‍ॅप करा किंवा{' '}
+                        <a href={CLINIC_INFO.phoneHref} className="font-mono font-semibold text-[#0A2540] underline underline-offset-2">
+                          {CLINIC_INFO.phoneDisplay}
+                        </a>{' '}
+                        वर कॉल करा.
+                      </>
+                    ) : (
+                      <>
+                        Thank you, <strong className="text-[#0A2540]">{submitted.name}</strong>. Your booking details have been securely recorded for Dr. Gimekar’s clinic desk. You may also send your reference on WhatsApp or call{' '}
+                        <a href={CLINIC_INFO.phoneHref} className="font-mono font-semibold text-[#0A2540] underline underline-offset-2">
+                          {CLINIC_INFO.phoneDisplay}
+                        </a>{' '}
+                        for priority confirmation.
+                      </>
+                    )}
                   </p>
 
-                  <dl className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 border-y border-slate-200 py-5 text-xs">
+                  <dl className={`mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 border-y border-slate-200 py-5 text-xs ${isMarathi ? 'font-devanagari' : ''}`}>
                     <div>
-                      <dt className="text-slate-500">Phone</dt>
+                      <dt className="text-slate-500">{tx('Phone', 'मोबाईल नंबर')}</dt>
                       <dd className="mt-0.5 font-mono tabular-nums font-semibold text-[#0A2540]">
                         {submitted.phone}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-slate-500">Preferred Time</dt>
+                      <dt className="text-slate-500">{tx('Preferred Time', 'पसंतीची वेळ')}</dt>
                       <dd className="mt-0.5 font-semibold text-[#0A2540]">
-                        {submitted.preferredTime}
+                        {isMarathi
+                          ? (PREFERRED_TIME_SLOTS_MR[submitted.preferredTime] ?? submitted.preferredTime)
+                          : submitted.preferredTime}
                       </dd>
                     </div>
                     <div className="sm:col-span-2">
-                      <dt className="text-slate-500">Treatment Required</dt>
+                      <dt className="text-slate-500">{tx('Treatment Required', 'हवे असलेले उपचार')}</dt>
                       <dd className="mt-0.5 font-semibold text-[#0A2540]">
-                        {submitted.treatment}
+                        {isMarathi
+                          ? (TREATMENT_SELECT_OPTIONS_MR[submitted.treatment] ?? submitted.treatment)
+                          : submitted.treatment}
                       </dd>
                     </div>
                     {submitted.notes && (
                       <div className="sm:col-span-2">
-                        <dt className="text-slate-500">Notes</dt>
+                        <dt className="text-slate-500">{tx('Notes', 'टीप')}</dt>
                         <dd className="mt-0.5 text-slate-700">{submitted.notes}</dd>
                       </div>
                     )}
                   </dl>
 
-                  <div className="mt-6 flex flex-wrap items-center gap-3">
+                  <div className={`mt-6 flex flex-wrap items-center gap-3 ${isMarathi ? 'font-devanagari' : ''}`}>
                     <a
                       href={whatsappBookingHref}
                       target="_blank"
@@ -290,7 +306,7 @@ export function AppointmentSection({
                       className="inline-flex items-center gap-2 rounded-lg bg-[#00A896] px-5 py-3 text-sm font-semibold text-white hover:bg-[#008B7C] transition-colors whitespace-nowrap"
                     >
                       <MessageCircle className="h-4 w-4" />
-                      <span>Confirm via WhatsApp</span>
+                      <span>{tx('Confirm via WhatsApp', 'व्हॉट्सअ‍ॅपवर कन्फर्म करा')}</span>
                     </a>
                     <button
                       type="button"
@@ -302,18 +318,21 @@ export function AppointmentSection({
                       }}
                       className="inline-flex items-center rounded-lg border border-slate-300 px-4 py-3 text-sm font-medium text-[#0A2540] hover:bg-slate-50 transition-colors cursor-pointer"
                     >
-                      Edit / New Request
+                      {tx('Edit / New Request', 'नवीन बुकिंग करा')}
                     </button>
                   </div>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
+                <form onSubmit={handleSubmit} noValidate className={`flex flex-col gap-4 ${isMarathi ? 'font-devanagari' : ''}`}>
                   <div>
                     <h3 className="font-display text-xl font-bold text-[#0A2540]">
-                      Patient Appointment Request
+                      {tx('Patient Appointment Request', 'अपॉइंटमेंट बुकिंग फॉर्म')}
                     </h3>
                     <p className="mt-1 text-xs sm:text-sm text-slate-500">
-                      Fill out your preferred slot and procedure. Routine hours are Monday – Saturday; Sunday is emergency on-call.
+                      {tx(
+                        'Fill out your preferred slot and procedure. Routine hours: Monday – Saturday.',
+                        'तुमचे नाव, नंबर आणि सोयीची वेळ भरा. सोमवार – शनिवार दवाखाना सुरू असतो.'
+                      )}
                     </p>
                   </div>
 
@@ -330,7 +349,7 @@ export function AppointmentSection({
                         className="inline-flex items-center gap-1.5 font-semibold text-[#0A2540] underline underline-offset-2 hover:text-[#008B7C] self-start"
                       >
                         <MessageCircle className="h-3.5 w-3.5 text-[#00A896]" />
-                        <span>Send these details via WhatsApp instead</span>
+                        <span>{tx('Send these details via WhatsApp instead', 'ही माहिती व्हॉट्सअ‍ॅपवर पाठवा')}</span>
                       </a>
                     </div>
                   )}
@@ -341,7 +360,7 @@ export function AppointmentSection({
                         htmlFor="patient-name"
                         className="block text-xs font-semibold text-[#0A2540]"
                       >
-                        Patient Full Name <span className="text-rose-600">*</span>
+                        {tx('Patient Full Name', 'रुग्णाचे पूर्ण नाव')} <span className="text-rose-600">*</span>
                       </label>
                       <input
                         id="patient-name"
@@ -350,7 +369,7 @@ export function AppointmentSection({
                         autoComplete="name"
                         value={name}
                         onChange={(e) => setName(e.target.value)}
-                        placeholder="e.g. Aarav Deshmukh"
+                        placeholder={tx('e.g. Aarav Deshmukh', 'उदा. आरव देशमुख')}
                         className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#0A2540] placeholder:text-slate-400 focus:border-[#00A896] focus:outline-none focus:ring-2 focus:ring-[#00A896]/20"
                       />
                     </div>
@@ -360,7 +379,7 @@ export function AppointmentSection({
                         htmlFor="patient-phone"
                         className="block text-xs font-semibold text-[#0A2540]"
                       >
-                        Phone / WhatsApp Number <span className="text-rose-600">*</span>
+                        {tx('Phone / WhatsApp Number', 'मोबाईल / व्हॉट्सअ‍ॅप नंबर')} <span className="text-rose-600">*</span>
                       </label>
                       <input
                         id="patient-phone"
@@ -381,7 +400,7 @@ export function AppointmentSection({
                         htmlFor="preferred-time"
                         className="block text-xs font-semibold text-[#0A2540]"
                       >
-                        Preferred Time Slot
+                        {tx('Preferred Time Slot', 'पसंतीची वेळ')}
                       </label>
                       <select
                         id="preferred-time"
@@ -391,7 +410,7 @@ export function AppointmentSection({
                       >
                         {PREFERRED_TIME_SLOTS.map((slot) => (
                           <option key={slot} value={slot}>
-                            {slot}
+                            {isMarathi ? (PREFERRED_TIME_SLOTS_MR[slot] ?? slot) : slot}
                           </option>
                         ))}
                       </select>
@@ -402,7 +421,7 @@ export function AppointmentSection({
                         htmlFor="treatment-required"
                         className="block text-xs font-semibold text-[#0A2540]"
                       >
-                        Treatment Required
+                        {tx('Treatment Required', 'उपचाराचा प्रकार')}
                       </label>
                       <select
                         id="treatment-required"
@@ -412,7 +431,7 @@ export function AppointmentSection({
                       >
                         {TREATMENT_SELECT_OPTIONS.map((opt) => (
                           <option key={opt} value={opt}>
-                            {opt}
+                            {isMarathi ? (TREATMENT_SELECT_OPTIONS_MR[opt] ?? opt) : opt}
                           </option>
                         ))}
                       </select>
@@ -424,19 +443,22 @@ export function AppointmentSection({
                       htmlFor="patient-notes"
                       className="block text-xs font-semibold text-[#0A2540]"
                     >
-                      Clinical Notes or Preferred Doctor (Optional)
+                      {tx('Clinical Notes or Preferred Doctor (Optional)', 'त्रास किंवा डॉक्टर पसंती (ऐच्छिक)')}
                     </label>
                     <textarea
                       id="patient-notes"
                       rows={3}
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}
-                      placeholder="Mention any tooth sensitivity, child's age, past X-rays, or preferred doctor..."
+                      placeholder={tx(
+                        "Mention any tooth sensitivity, child's age, past X-rays, or preferred doctor...",
+                        'दात दुखणे, मुलाचे वय किंवा कोणत्या डॉक्टरांना दाखवायचे आहे ते लिहा...'
+                      )}
                       className="mt-1.5 w-full resize-y rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#0A2540] placeholder:text-slate-400 focus:border-[#00A896] focus:outline-none focus:ring-2 focus:ring-[#00A896]/20"
                     />
                   </div>
 
-                  <div className="pt-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                  <div className="pt-1 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <button
                       type="submit"
                       disabled={isSubmitting}
@@ -445,35 +467,37 @@ export function AppointmentSection({
                       {isSubmitting ? (
                         <>
                           <Loader2 className="h-4 w-4 animate-spin" />
-                          <span>Saving Request…</span>
+                          <span>{tx('Saving Request…', 'नोंद होत आहे…')}</span>
                         </>
                       ) : (
-                        <span>Request Appointment</span>
+                        <span>{tx('Request Appointment', 'अपॉइंटमेंट बुक करा')}</span>
                       )}
                     </button>
                     <p className="text-xs text-slate-500">
-                      For urgent trauma or severe pain, call{' '}
+                      {tx('For urgent pain, call ', 'तातडीच्या दुखण्यासाठी कॉल करा: ')}
                       <a
                         href={CLINIC_INFO.phoneHref}
                         className="font-mono font-medium text-[#0A2540] hover:text-[#008B7C]"
                       >
                         {CLINIC_INFO.phoneDisplay}
                       </a>
-                      .
                     </p>
                   </div>
                 </form>
               )
             ) : (
               /* Designated Google Form iframe container */
-              <div className="flex h-full flex-col">
+              <div className={`flex h-full flex-col ${isMarathi ? 'font-devanagari' : ''}`}>
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
                     <h3 className="font-display text-xl font-bold text-[#0A2540]">
-                      Embedded Google Form Intake
+                      {tx('Embedded Google Form Intake', 'गूगल फॉर्म द्वारे नोंदणी')}
                     </h3>
                     <p className="mt-1 text-xs sm:text-sm text-slate-500">
-                      Load your clinic’s official Google Form directly inside this designated container.
+                      {tx(
+                        'Load your clinic’s official Google Form directly inside this container.',
+                        'तुमच्या क्लिनिकचा अधिकृत गूगल फॉर्म येथे थेट उघडू शकता.'
+                      )}
                     </p>
                   </div>
                   <button
@@ -481,7 +505,7 @@ export function AppointmentSection({
                     onClick={() => setMode('clinic')}
                     className="text-xs font-semibold text-[#008B7C] hover:underline underline-offset-4 whitespace-nowrap cursor-pointer"
                   >
-                    Switch to Quick Form
+                    {tx('Switch to Quick Form', 'बुकिंग फॉर्मवर परत जा')}
                   </button>
                 </div>
 
@@ -498,7 +522,7 @@ export function AppointmentSection({
                     type="submit"
                     className="rounded-lg bg-[#0A2540] px-4 py-2 text-xs font-semibold text-white hover:bg-[#00A896] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
-                    Load Form
+                    {tx('Load Form', 'फॉर्म उघडा')}
                   </button>
                 </form>
                 {googleFormError && (
@@ -507,7 +531,7 @@ export function AppointmentSection({
 
                 <div
                   id="google-form-iframe-container"
-                  className="mt-5 flex-1 min-h-[380px] overflow-hidden rounded-xl border border-dashed border-slate-300 bg-[#F8FAFC] flex flex-col items-center justify-center"
+                  className="mt-5 flex-1 min-h-[340px] overflow-hidden rounded-xl border border-dashed border-slate-300 bg-[#F8FAFC] flex flex-col items-center justify-center"
                 >
                   {activeGoogleFormUrl ? (
                     <iframe
@@ -518,21 +542,23 @@ export function AppointmentSection({
                       referrerPolicy="no-referrer-when-downgrade"
                     />
                   ) : (
-                    <div className="max-w-md p-8 text-center">
+                    <div className="max-w-md p-6 text-center">
                       <FileSpreadsheet className="mx-auto h-9 w-9 text-[#00A896]" strokeWidth={1.6} />
                       <p className="mt-3 font-display text-base font-semibold text-[#0A2540]">
-                        Google Form Embed Ready
+                        {tx('Google Form Embed Ready', 'गूगल फॉर्म जोडण्यासाठी तयार')}
                       </p>
                       <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-                        Paste your published Google Form link above (ending in{' '}
-                        <span className="font-mono text-[#0A2540]">/viewform?embedded=true</span>) to render the live patient intake form inside this container, or use the built-in Quick Booking Form.
+                        {tx(
+                          'Paste your published Google Form link above (/viewform?embedded=true) to display it here, or use the built-in booking form.',
+                          'तुमच्या गूगल फॉर्मची लिंक वर पेस्ट करा किंवा थेट आमचा बुकिंग फॉर्म वापरा.'
+                        )}
                       </p>
                       <button
                         type="button"
                         onClick={() => setMode('clinic')}
-                        className="mt-5 inline-flex items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-[#0A2540] hover:border-[#00A896] transition-colors cursor-pointer"
+                        className="mt-4 inline-flex items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-[#0A2540] hover:border-[#00A896] transition-colors cursor-pointer"
                       >
-                        Use Quick Booking Form Instead
+                        {tx('Use Quick Booking Form Instead', 'बुकिंग फॉर्म वापरा')}
                       </button>
                     </div>
                   )}
@@ -541,157 +567,84 @@ export function AppointmentSection({
             )}
           </div>
 
-          {/* Right Column (5 cols): Exact Address, Contact Details & Aurangabad Map */}
-          <div className="lg:col-span-5 flex flex-col gap-6">
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 space-y-5">
-              <div className="flex items-start gap-3.5">
-                <MapPin className="h-5 w-5 text-[#00A896] shrink-0 mt-0.5" />
-                <div>
-                  <p className="text-xs font-semibold text-[#0A2540]">Clinic Address</p>
-                  <address className="mt-1 not-italic text-sm leading-relaxed text-slate-600">
-                    {CLINIC_INFO.addressLine1}
-                    <br />
-                    {CLINIC_INFO.addressLine2}
-                    <br />
-                    {CLINIC_INFO.cityLine}
-                  </address>
+          {/* Right Column (5 cols): Address & Clinic Contact Details (bottom map removed) */}
+          <div className="lg:col-span-5 flex">
+            <div className={`w-full rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 flex flex-col justify-between gap-4 ${isMarathi ? 'font-devanagari' : ''}`}>
+              <div className="space-y-4">
+                <div className="flex items-start gap-3.5">
+                  <MapPin className="h-5 w-5 text-[#00A896] shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-xs font-semibold text-[#0A2540]">
+                      {tx('Clinic Address', 'दवाखान्याचा पत्ता')}
+                    </p>
+                    <address className="mt-1 not-italic text-sm leading-relaxed text-slate-600">
+                      {isMarathi ? CLINIC_INFO_MR.addressLine1 : CLINIC_INFO.addressLine1}
+                      <br />
+                      {isMarathi ? CLINIC_INFO_MR.addressLine2 : CLINIC_INFO.addressLine2}
+                      <br />
+                      {isMarathi ? CLINIC_INFO_MR.cityLine : CLINIC_INFO.cityLine}
+                    </address>
+                  </div>
                 </div>
-              </div>
 
-              <div className="border-t border-slate-100 pt-4 flex items-start gap-3.5">
-                <Phone className="h-5 w-5 text-[#00A896] shrink-0 mt-0.5" />
-                <div>
-                  <p className="text-xs font-semibold text-[#0A2540]">
-                    Direct &amp; Emergency Contact
-                  </p>
-                  <a
-                    href={CLINIC_INFO.phoneHref}
-                    className="mt-1 inline-block font-mono tabular-nums text-base font-bold text-[#0A2540] hover:text-[#008B7C] transition-colors"
-                  >
-                    {CLINIC_INFO.phoneDisplay}
-                  </a>
+                <div className="border-t border-slate-100 pt-4 flex items-start gap-3.5">
+                  <Phone className="h-5 w-5 text-[#00A896] shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-xs font-semibold text-[#0A2540]">
+                      {tx('Direct & Emergency Contact', 'थेट व तातडीचा संपर्क')}
+                    </p>
+                    <a
+                      href={CLINIC_INFO.phoneHref}
+                      className="mt-1 inline-block font-mono tabular-nums text-base font-bold text-[#0A2540] hover:text-[#008B7C] transition-colors"
+                    >
+                      {CLINIC_INFO.phoneDisplay}
+                    </a>
+                  </div>
                 </div>
-              </div>
 
-              <div className="border-t border-slate-100 pt-4 flex items-start gap-3.5">
-                <Mail className="h-5 w-5 text-[#00A896] shrink-0 mt-0.5" />
-                <div>
-                  <p className="text-xs font-semibold text-[#0A2540]">Official Email</p>
-                  <a
-                    href={`mailto:${CLINIC_INFO.email}`}
-                    className="mt-1 inline-block text-sm text-slate-600 hover:text-[#008B7C] transition-colors break-all"
-                  >
-                    {CLINIC_INFO.email}
-                  </a>
+                <div className="border-t border-slate-100 pt-4 flex items-start gap-3.5">
+                  <Mail className="h-5 w-5 text-[#00A896] shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-xs font-semibold text-[#0A2540]">
+                      {tx('Official Email', 'ईमेल')}
+                    </p>
+                    <a
+                      href={`mailto:${CLINIC_INFO.email}`}
+                      className="mt-1 inline-block text-sm text-slate-600 hover:text-[#008B7C] transition-colors break-all"
+                    >
+                      {CLINIC_INFO.email}
+                    </a>
+                  </div>
                 </div>
-              </div>
 
-              <div className="border-t border-slate-100 pt-4 flex items-start gap-3.5">
-                <Clock className="h-5 w-5 text-[#00A896] shrink-0 mt-0.5" />
-                <div className="w-full">
-                  <p className="text-xs font-semibold text-[#0A2540]">Consultation Hours</p>
-                  <div className="mt-1.5 space-y-1 text-xs text-slate-600">
-                    <div className="flex items-center justify-between gap-4">
-                      <span>Morning (Mon – Sat)</span>
-                      <span className="font-mono tabular-nums font-medium text-[#0A2540]">
-                        {CLINIC_INFO.hours.morning}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between gap-4">
-                      <span>Evening (Mon – Sat)</span>
-                      <span className="font-mono tabular-nums font-medium text-[#0A2540]">
-                        {CLINIC_INFO.hours.evening}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between gap-4">
-                      <span>Sunday</span>
-                      <span className="font-medium text-[#008B7C]">
-                        {CLINIC_INFO.hours.sunday}
-                      </span>
+                <div className="border-t border-slate-100 pt-4 flex items-start gap-3.5">
+                  <Clock className="h-5 w-5 text-[#00A896] shrink-0 mt-0.5" />
+                  <div className="w-full">
+                    <p className="text-xs font-semibold text-[#0A2540]">
+                      {tx('Consultation Hours', 'दवाखान्याच्या वेळा')}
+                    </p>
+                    <div className="mt-1.5 space-y-1 text-xs text-slate-600">
+                      <div className="flex items-center justify-between gap-4">
+                        <span>{tx('Morning (Mon – Sat)', 'सकाळी (सोम – शनि)')}</span>
+                        <span className="font-mono tabular-nums font-medium text-[#0A2540]">
+                          {isMarathi ? CLINIC_INFO_MR.hours.morning : CLINIC_INFO.hours.morning}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-4">
+                        <span>{tx('Evening (Mon – Sat)', 'सायंकाळी (सोम – शनि)')}</span>
+                        <span className="font-mono tabular-nums font-medium text-[#0A2540]">
+                          {isMarathi ? CLINIC_INFO_MR.hours.evening : CLINIC_INFO.hours.evening}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-4">
+                        <span>{tx('Sunday', 'रविवार')}</span>
+                        <span className="font-medium text-[#008B7C]">
+                          {isMarathi ? CLINIC_INFO_MR.hours.sunday : CLINIC_INFO.hours.sunday}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            </div>
-
-            {/* Aurangabad TV Centre Location Map (crisp schematic default + live Google Maps embed toggle) */}
-            <div className="flex-1 min-h-[245px] overflow-hidden rounded-2xl border border-slate-200 bg-white flex flex-col">
-              <div className="relative flex-1 min-h-[195px] bg-[#EBF1F5]">
-                {showLiveMap ? (
-                  <iframe
-                    title="Bharti Dental Clinic Aurangabad TV Centre Google Map"
-                    src={liveMapEmbedSrc}
-                    className="h-full min-h-[210px] w-full border-0"
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                  />
-                ) : (
-                  <svg
-                    viewBox="0 0 520 240"
-                    className="h-full w-full block"
-                    role="img"
-                    aria-label="Schematic location map for Bharti Dental Clinic, Shop No. 5, Sudarshan Nagar, N-11, Behind Sharad Hotel, TV Centre, Hudco, Aurangabad"
-                  >
-                    <rect width="520" height="240" fill="#EDF2F7" />
-                    {/* Subtle urban block geometry */}
-                    <rect x="26" y="22" width="128" height="68" rx="6" fill="#E2E8F0" />
-                    <rect x="184" y="22" width="142" height="68" rx="6" fill="#E2E8F0" />
-                    <rect x="356" y="22" width="138" height="68" rx="6" fill="#E2E8F0" />
-                    <rect x="26" y="124" width="128" height="92" rx="6" fill="#E2E8F0" />
-                    <rect x="184" y="124" width="142" height="92" rx="6" fill="#DCE5EE" />
-                    <rect x="356" y="124" width="138" height="92" rx="6" fill="#E2E8F0" />
-                    {/* Primary roads */}
-                    <path d="M0 107 H520" stroke="#FFFFFF" strokeWidth="18" />
-                    <path d="M0 107 H520" stroke="#CBD5E1" strokeWidth="1" strokeDasharray="6 6" />
-                    <path d="M169 0 V240" stroke="#FFFFFF" strokeWidth="14" />
-                    <path d="M341 0 V240" stroke="#FFFFFF" strokeWidth="12" />
-                    <path d="M254 107 V240" stroke="#FFFFFF" strokeWidth="7" />
-                    {/* Landmark blocks */}
-                    <rect x="196" y="132" width="46" height="24" rx="4" fill="#0A2540" opacity="0.16" />
-                    <text x="219" y="147" textAnchor="middle" fill="#334155" fontSize="8.5" fontWeight="600">
-                      Sharad Hotel
-                    </text>
-                    <text x="86" y="110" fill="#475569" fontSize="9.5" fontWeight="600">
-                      TV Centre Main Rd · Hudco
-                    </text>
-                    <text x="415" y="110" fill="#475569" fontSize="9" fontWeight="500">
-                      N-11 Sector
-                    </text>
-                    <text x="424" y="60" textAnchor="middle" fill="#64748B" fontSize="9">
-                      Sudarshan Nagar
-                    </text>
-                    {/* Clinic Pin directly behind Sharad Hotel */}
-                    <circle cx="255" cy="176" r="24" fill="#00A896" opacity="0.16" />
-                    <circle cx="255" cy="176" r="10" fill="#00A896" stroke="#FFFFFF" strokeWidth="3" />
-                    {/* Label box */}
-                    <rect x="272" y="159" width="166" height="36" rx="6" fill="#0A2540" />
-                    <text x="284" y="174" fill="#FFFFFF" fontSize="10" fontWeight="700">
-                      Bharti Dental · Orofit
-                    </text>
-                    <text x="284" y="187" fill="#5EEAD4" fontSize="8.5">
-                      Shop No. 5, N-11 Shopping Centre
-                    </text>
-                  </svg>
-                )}
-              </div>
-
-              <div className="flex items-center justify-between gap-3 border-t border-slate-200 px-4 py-2.5 text-xs">
-                <button
-                  type="button"
-                  onClick={() => setShowLiveMap((v) => !v)}
-                  className="font-semibold text-[#0A2540] hover:text-[#008B7C] transition-colors whitespace-nowrap cursor-pointer"
-                >
-                  {showLiveMap ? 'Show Schematic Map' : 'Load Live Google Map'}
-                </button>
-                <a
-                  href={CLINIC_INFO.mapsDirectionsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 font-medium text-[#008B7C] hover:underline underline-offset-4 whitespace-nowrap"
-                >
-                  <span>Directions</span>
-                  <ExternalLink className="h-3.5 w-3.5" />
-                </a>
               </div>
             </div>
           </div>

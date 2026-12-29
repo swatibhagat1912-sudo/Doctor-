@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { ChevronDown, ChevronUp, RotateCcw } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 import type {
   ExplorerTabId,
   ImplantMaterialType,
@@ -39,7 +40,7 @@ const CAMERA_PRESETS: Record<
   ExplorerTabId,
   { pos: [number, number, number]; target: [number, number, number] }
 > = {
-  implants: { pos: [2.35, 1.05, 5.2], target: [0, -0.05, 0] },
+  implants: { pos: [2.75, 1.25, 6.45], target: [0, -0.06, 0] },
   rct: { pos: [0.35, 0.35, 4.95], target: [0, -0.05, 0] },
   pediatric: { pos: [1.6, 1.35, 4.45], target: [0, -0.05, 0] },
   ortho: { pos: [0.55, 0.72, 4.75], target: [0, 0.0, 0.1] },
@@ -50,6 +51,13 @@ const SPECIMEN_CAPTIONS: Record<ExplorerTabId, string> = {
   rct: 'Sagittal Molar Endodontic Cutaway',
   pediatric: 'Pediatric Dental Care Specimen',
   ortho: 'Maxillary 6-Tooth Anterior Arch',
+};
+
+const SPECIMEN_CAPTIONS_MR: Record<ExplorerTabId, string> = {
+  implants: 'डेंटल इम्प्लांट क्रॉस-सेक्शन',
+  rct: 'रूट कॅनाल (RCT) अंतर्गत रचना',
+  pediatric: 'लहान मुलांच्या दातांचे मॉडेल',
+  ortho: 'ब्रेसेस व क्लियर अलायनर्स आर्च',
 };
 
 export function DentalExplorerCanvas({
@@ -63,6 +71,7 @@ export function DentalExplorerCanvas({
   orthoAlignment,
   onChangeOrthoAlignment,
 }: DentalExplorerCanvasProps) {
+  const { isMarathi, tx } = useLanguage();
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [exploded, setExploded] = useState<number>(0);
   const [dockOpen, setDockOpen] = useState<boolean>(true);
@@ -207,6 +216,7 @@ export function DentalExplorerCanvas({
       isSoftwareGl,
       includeBonePedestal: true,
     });
+    implantModel.group.scale.setScalar(0.74);
     const rctModel = buildRctAssembly({ maxAnisotropy: maxAniso });
     const pedModel = buildPediatricAssembly({ maxAnisotropy: maxAniso, isSoftwareGl });
     const orthoModel = buildOrthoAssembly({ maxAnisotropy: maxAniso, isSoftwareGl });
@@ -216,8 +226,8 @@ export function DentalExplorerCanvas({
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.target.set(...initPreset.target);
     controls.enablePan = false;
-    controls.minDistance = 2.8;
-    controls.maxDistance = 8.8;
+    controls.minDistance = 3.0;
+    controls.maxDistance = 10.5;
     controls.minPolarAngle = Math.PI * 0.14;
     controls.maxPolarAngle = Math.PI * 0.85;
     controls.enableDamping = !isSoftwareGl;
@@ -408,62 +418,69 @@ export function DentalExplorerCanvas({
   const sliderLabel =
     activeTab === 'ortho'
       ? orthoMode === 'aligner'
-        ? 'Tray Lift'
-        : 'Alignment'
+        ? tx('Tray Lift', 'ट्रे उचला')
+        : tx('Alignment', 'अलायनमेंट')
       : activeTab === 'rct'
         ? rctStage === 3
-          ? 'Crown Lift'
-          : 'Inspect'
-        : 'Explode';
+          ? tx('Crown Lift', 'कॅप उचला')
+          : tx('Inspect', 'तपासा')
+        : tx('Explode', 'उघडून पहा');
+
+  const caption = isMarathi ? SPECIMEN_CAPTIONS_MR[activeTab] : SPECIMEN_CAPTIONS[activeTab];
 
   if (webglError) {
     return (
       <div className="relative min-h-[420px] lg:min-h-[540px] w-full rounded-2xl bg-[#06182B] border border-white/10 p-8 flex flex-col items-center justify-center text-center text-white">
-        <p className="font-display text-lg font-semibold">{SPECIMEN_CAPTIONS[activeTab]}</p>
-        <p className="mt-2 max-w-sm text-sm text-slate-300">
-          Interactive 3D rendering requires WebGL support. All clinical procedure notes and material comparisons remain available alongside this viewer.
+        <p className={`font-display text-lg font-semibold ${isMarathi ? 'font-devanagari' : ''}`}>
+          {caption}
+        </p>
+        <p className={`mt-2 max-w-sm text-sm text-slate-300 ${isMarathi ? 'font-devanagari' : ''}`}>
+          {tx(
+            'Interactive 3D rendering requires WebGL support. All clinical procedure notes remain available alongside this viewer.',
+            '३D दृश्यासाठी WebGL आवश्यक आहे. उपचारांची सर्व माहिती बाजूला उपलब्ध आहे.'
+          )}
         </p>
       </div>
     );
   }
 
   return (
-    <div className="relative h-full min-h-[440px] lg:min-h-[560px] w-full overflow-hidden rounded-2xl bg-[#06182B] border border-white/12 select-none">
+    <div className="relative h-full min-h-[420px] lg:min-h-[520px] w-full overflow-hidden rounded-2xl bg-[#06182B] border border-white/12 select-none">
       {/* Isolated WebGL canvas mount */}
       <div ref={mountRef} className="absolute inset-0 cursor-grab active:cursor-grabbing" />
 
-      {/* Top-Left minimal specimen header (no pills, no pulsing dots) */}
-      <div className="pointer-events-none absolute top-5 left-5 z-10">
-        <p className="font-display text-sm font-semibold text-white">
-          {SPECIMEN_CAPTIONS[activeTab]}
-        </p>
+      {/* Top-Left minimal specimen header */}
+      <div className={`pointer-events-none absolute top-4 left-4 z-10 ${isMarathi ? 'font-devanagari' : ''}`}>
+        <p className="font-display text-sm font-semibold text-white">{caption}</p>
         <p className="mt-0.5 text-xs text-slate-300/80">
-          Drag to rotate · Pinch or scroll to zoom
+          {tx('Drag to rotate · Pinch or scroll to zoom', 'फिरवण्यासाठी ड्रॅग करा · झूम करा')}
         </p>
       </div>
 
-      {/* Collapsible bottom dock (solid dark surface, zero backdrop-blur over WebGL) */}
+      {/* Collapsible bottom dock */}
       <div className="absolute bottom-4 left-1/2 z-10 w-[min(94%,490px)] -translate-x-1/2 flex flex-col items-center">
         <button
           type="button"
           onClick={() => setDockOpen((v) => !v)}
-          className="mb-1.5 inline-flex items-center gap-1 rounded-md bg-[#0A2540]/96 px-2.5 py-1 text-[11px] font-medium text-slate-200 border border-white/15 hover:border-[#00A896] hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          className={`mb-1.5 inline-flex items-center gap-1 rounded-md bg-[#0A2540]/96 px-2.5 py-1 text-[11px] font-medium text-slate-200 border border-white/15 hover:border-[#00A896] hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            isMarathi ? 'font-devanagari' : ''
+          }`}
         >
           {dockOpen ? (
             <>
               <ChevronDown className="h-3.5 w-3.5 text-[#00A896]" />
-              Hide Controls
+              {tx('Hide Controls', 'नियंत्रणे लपवा')}
             </>
           ) : (
             <>
               <ChevronUp className="h-3.5 w-3.5 text-[#00A896]" />
-              Show Controls
+              {tx('Show Controls', 'नियंत्रणे दाखवा')}
             </>
           )}
         </button>
 
         {dockOpen && (
-          <div className="w-full rounded-xl bg-[#0A2540]/95 border border-white/15 px-4 py-2.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
+          <div className={`w-full rounded-xl bg-[#0A2540]/95 border border-white/15 px-4 py-2.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 ${isMarathi ? 'font-devanagari' : ''}`}>
             {activeTab === 'implants' && (
               <button
                 type="button"
@@ -474,13 +491,15 @@ export function DentalExplorerCanvas({
                     : 'bg-transparent border-white/20 text-slate-200 hover:border-white/40'
                 }`}
               >
-                {implantCutaway ? 'Cross-Section: On' : 'Cross-Section: Off'}
+                {implantCutaway
+                  ? tx('Cross-Section: On', 'आतील रचना: चालू')
+                  : tx('Cross-Section: Off', 'आतील रचना: बंद')}
               </button>
             )}
 
             {activeTab === 'ortho' && (
               <label className="flex flex-1 min-w-[120px] items-center gap-2 text-[11px] text-slate-200">
-                <span className="whitespace-nowrap shrink-0">Arch Align</span>
+                <span className="whitespace-nowrap shrink-0">{tx('Arch Align', 'सरळपणा')}</span>
                 <input
                   type="range"
                   min={0}
@@ -521,7 +540,7 @@ export function DentalExplorerCanvas({
                 transitionCamRef.current?.(activeTab);
               }}
               className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-white/20 text-slate-200 hover:border-[#00A896] hover:text-white transition-colors shrink-0 cursor-pointer"
-              title="Reset camera angle"
+              title={tx('Reset camera angle', 'कॅमेरा पूर्ववत करा')}
               aria-label="Reset 3D camera angle"
             >
               <RotateCcw className="h-3.5 w-3.5" />
