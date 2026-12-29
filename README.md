@@ -2,6 +2,26 @@
 
 Production React, Vite, Tailwind CSS, and Three.js web application for **Bharti Dental Clinic & Implant Centre (भारती दातांचा दवाखाना) | Orofit Dental Experts**, complete with interactive 3D dental visualizations, Supabase appointment storage, and a protected `/admin` clinic desk dashboard.
 
+## Deploying to Vercel via GitHub
+
+This repository is pre-configured with `vercel.json` and a Vercel serverless function (`api/index.ts`) so the React site (`/`, `/admin`), clinic images, and all `/api/*` backend routes deploy directly on Vercel.
+
+1. Push this project to a private GitHub repository (never commit `.env`).
+2. Run `supabase/schema.sql` once in your **Supabase Dashboard → SQL Editor → New Query**.
+3. Log in to [Vercel](https://vercel.com/new) and import your GitHub repository. Vercel automatically detects `vercel.json`:
+   - **Framework Preset:** `Vite`
+   - **Build Command:** `npm run build`
+   - **Output Directory:** `dist`
+4. In **Project Settings → Environment Variables**, add these server-side variables (do **not** prefix with `VITE_`):
+   - `SUPABASE_URL` — `https://<project-id>.supabase.co`
+   - `SUPABASE_PUBLISHABLE_KEY` — Supabase Publishable (`sb_publishable_...`) key
+   - `SUPABASE_SERVICE_ROLE_KEY` — Supabase Secret / `service_role` key (for `/admin`)
+   - `SESSION_SECRET` — random 32+ character string (`node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`)
+   - `ADMIN_USERNAME` and `ADMIN_PASSWORD` — credentials for `/admin` sign-in
+5. Click **Deploy**.
+   - **Public website:** `https://<your-project>.vercel.app/`
+   - **Doctor Admin Panel:** `https://<your-project>.vercel.app/admin`
+
 ## Deploying to Netlify via GitHub
 
 This repository is pre-configured with `netlify.toml`, `.nvmrc` (Node 22), and a serverless backend function (`netlify/functions/api.ts`) so both the React site (`/`, `/admin`) and all `/api/*` backend routes run automatically on Netlify with zero extra setup.

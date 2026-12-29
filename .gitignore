@@ -3,6 +3,7 @@ build/
 dist/
 coverage/
 .netlify/
+.vercel/
 .DS_Store
 *.log
 .env*
